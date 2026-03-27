@@ -4,8 +4,10 @@ import {
     generateDescription,
     generateTitle,
 } from "@/lib/layout-metadata";
-import { Merriweather } from "next/font/google";
+import { Merriweather, JetBrains_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
+
+const jetbrainsMono = JetBrains_Mono({subsets:['latin'],variable:'--font-mono'});
 
 const merriweather = Merriweather({subsets:['latin'],variable:'--font-serif'});
 
@@ -21,7 +23,7 @@ export default function RootLayout({
 }>) {
     console.log(process.env.NEXT_PUBLIC_APP_NAME);
     return (
-        <html lang="en" className={cn("dark", "h-full", "antialiased", "p-0.5", "font-serif", merriweather.variable)}>
+        <html lang="en" className={cn("dark", "h-full", "antialiased", "p-0.5", merriweather.variable, "font-mono", jetbrainsMono.variable)}>
             <body className="min-h-full flex flex-col">
                 {children}
             </body>
