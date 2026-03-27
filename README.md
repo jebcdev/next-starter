@@ -160,12 +160,12 @@ Un **sistema educativo de referencia** que cubre el flujo completo de identidad 
 
 ## 🚀 Instalación Rápida
 
-### **Requisitos previos**
+### Requisitos previos
 
 - Node.js 18+ (recomendado 20+)
-- npm o pnpm
+- npm
 
-### **Pasos**
+### Pasos
 
 ```bash
 # 1. Clonar repositorio
@@ -176,34 +176,43 @@ cd next-starter
 npm install
 
 # 3. Configurar variables de entorno
-# Crear archivo .env.development.local en root
-# (Copiar de .env.example si existe)
+# Crear archivo .env.local en el root con:
+# DATABASE_URL="file:./dev.db"
+# BETTER_AUTH_SECRET="tu-secret-aqui"
+# NEXT_PUBLIC_APP_NAME="JEBC-DeV"
+# NEXT_PUBLIC_APP_DESCRIPTION="..."
 
-# 4. Inicializar base de datos
-npm run db:seed      # Crea BD con usuarios de prueba
-# o
-npm run db:push      # Solo crea estructura
+# 4. Generar cliente Prisma
+npx prisma generate
 
-# 5. Iniciar servidor de desarrollo
+# 5. Crear estructura de base de datos
+npx prisma migrate dev --name init
+
+# 6. Iniciar servidor de desarrollo
 npm run dev
 
-# 6. Abrir en navegador
+# 7. En otra terminal — poblar BD con usuarios de prueba
+curl -X POST http://localhost:3000/api/seeder
+
+# 8. Abrir en navegador
 # http://localhost:3000
 ```
 
-### **Scripts disponibles**
+### Scripts disponibles
 
-```json
-{
-    "dev": "next dev", // Desarrollar
-    "build": "next build", // Build para producción
-    "start": "next start", // Ejecutar build en producción
-    "lint": "next lint", // Linting
-    "db:push": "prisma db push", // Push schema a BD
-    "db:seed": "node scripts/seed.js", // Rellenar BD con datos
-    "db:studio": "prisma studio" // GUI de Prisma
-}
+```bash
+npm run dev      # Servidor de desarrollo (limpia .next automáticamente)
+npm run build    # Build para producción
+npm run start    # Ejecutar build en producción
+npm run lint     # Linting
 ```
+
+### Credenciales de prueba
+
+| Rol   | Email           | Contraseña |
+| ----- | --------------- | ---------- |
+| Admin | admin@admin.com | 123456789  |
+| User  | user@user.com   | 123456789  |
 
 ---
 
@@ -588,45 +597,7 @@ export default async function DashboardLayout({
 | Ruta                 | Método | Descripción                                              |
 | -------------------- | ------ | -------------------------------------------------------- |
 | `/api/auth/[...all]` | POST   | Better Auth endpoints (sign up, sign in, sign out, etc.) |
-| `/api/seeder`        | GET    | Endpoint para inicializar BD con usuarios de prueba      |
-
----
-
-## 🌱 Inicializar Base de Datos
-
-### **Opción 1: Con datos de prueba (Recomendado)**
-
-```bash
-npm run db:seed
-```
-
-Crea usuarios de prueba:
-
-```
-Admin
-📧 admin@admin.com
-🔑 password123
-
-Usuario Normal
-📧 user@user.com
-🔑 password123
-```
-
-### **Opción 2: Solo estructura de BD**
-
-```bash
-npm run db:push
-```
-
-Crea tablas pero sin datos. Debes crear usuarios manualmente vía UI.
-
-### **Visualizar BD en GUI**
-
-```bash
-npm run db:studio
-```
-
-Abre Prisma Studio en `http://localhost:5555` para ver/editar datos.
+| `/api/seeders`       | POST   | Inicializa BD con usuarios de prueba                     |
 
 ---
 

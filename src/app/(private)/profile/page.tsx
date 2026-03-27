@@ -4,7 +4,7 @@ import {
 } from "@/lib/layout-metadata";
 import type { Metadata } from "next";
 import { getSessionDetails } from "@/actions/auth/session-details";
-import { UserProfile } from "@/components/profile/UserProfile";
+import { UserProfile } from "@/components/private/profile/UserProfile";
 export async function generateMetadata(): Promise<Metadata> {
     return {
         title: generateTitle("Mi Perfil"),

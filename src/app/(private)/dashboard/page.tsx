@@ -16,7 +16,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function DashboardPage() {
     return (
         <>
-            <main>
+            <main className="p-1">
                 <h1>Dashboard</h1>
             </main>
         </>

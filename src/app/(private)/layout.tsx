@@ -26,7 +26,7 @@ export default async function PrivateLayout({
                 isAdmin={isAdmin}
                 currentUser={currentUser}
             />
-            <main>{children}</main>
+            <main className="p-1">{children}</main>
         </>
     );
 }

@@ -29,7 +29,9 @@ export default async function PublicLayout({
                 isAdmin={isAdmin}
                 currentUser={currentUser}
             />
-            {children}
+            <div className="p-1">
+                {children}
+            </div>
         </main>
     );
 }

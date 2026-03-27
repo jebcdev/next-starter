@@ -1,4 +1,4 @@
-import { LoginForm } from "@/components/auth";
+import { LoginForm } from "@/components/public/auth";
 import {
     generateTitle,
     generateDescription,

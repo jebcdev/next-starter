@@ -1,4 +1,4 @@
-import { RegisterForm } from "@/components/auth";
+import { RegisterForm } from "@/components/public/auth";
 import {
     generateTitle,
     generateDescription,
