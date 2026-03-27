@@ -1,0 +1,30 @@
+import type { Metadata } from "next";
+import "./globals.css";
+import {
+    generateDescription,
+    generateTitle,
+} from "@/lib/layout-metadata";
+import { Merriweather } from "next/font/google";
+import { cn } from "@/lib/utils";
+
+const merriweather = Merriweather({subsets:['latin'],variable:'--font-serif'});
+
+export const metadata: Metadata = {
+    title: generateTitle(""),
+    description: generateDescription(""),
+};
+
+export default function RootLayout({
+    children,
+}: Readonly<{
+    children: React.ReactNode;
+}>) {
+    console.log(process.env.NEXT_PUBLIC_APP_NAME);
+    return (
+        <html lang="en" className={cn("dark", "h-full", "antialiased", "p-0.5", "font-serif", merriweather.variable)}>
+            <body className="min-h-full flex flex-col">
+                {children}
+            </body>
+        </html>
+    );
+}
