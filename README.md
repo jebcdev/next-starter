@@ -2,7 +2,7 @@ npm i dotenv
 
 npx shadcn@latest init --preset b5w6aQG4R
 
-npx shadcn@latest add button input label card select checkbox textarea add sonner badge dialog
+npx shadcn@latest add button input label card select checkbox textarea sonner badge dialog
 
 npm install react-hook-form @hookform/resolvers zod clsx
 
