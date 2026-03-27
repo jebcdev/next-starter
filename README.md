@@ -122,7 +122,7 @@ Un **sistema educativo de referencia** que cubre el flujo completo de identidad 
 
 - 🔄 Persistente mediante cookies seguras
 - 🛡️ CSRF protection incluida
-- ⏱️ Expiración configurables
+- ⏱️ Expiración configurable
 - 🔐 No almacena credenciales en cliente
 
 ### **4. Protección de Rutas**
@@ -136,7 +136,7 @@ Un **sistema educativo de referencia** que cubre el flujo completo de identidad 
 
 - 📊 Esquema Prisma claro y mantenible
 - 🔄 Migraciones automáticas
-- 🌱 Seed script con usuarios iniciales
+- 🌱 Endpoint de seed con usuarios iniciales
 - 📍 Relaciones y validaciones a nivel BD
 
 ### **6. Validaciones Robustas**
@@ -150,7 +150,7 @@ Un **sistema educativo de referencia** que cubre el flujo completo de identidad 
 
 ### **7. UX/UI Moderna**
 
-- 🎨 Dark theme profesional con accentrales emerald
+- 🎨 Dark theme profesional con acentos emerald
 - ⚡ Animaciones suaves y glitch effects
 - 📱 Responsive design (mobile-first)
 - 🎭 Modales, dropdowns, toasts elegantes
@@ -192,7 +192,7 @@ npx prisma migrate dev --name init
 npm run dev
 
 # 7. En otra terminal — poblar BD con usuarios de prueba
-curl -X POST http://localhost:3000/api/seeder
+curl -X POST http://localhost:3000/api/seeders
 
 # 8. Abrir en navegador
 # http://localhost:3000
@@ -201,7 +201,7 @@ curl -X POST http://localhost:3000/api/seeder
 ### Scripts disponibles
 
 ```bash
-npm run dev      # Servidor de desarrollo (limpia .next automáticamente)
+npm run dev      # Servidor de desarrollo (limpia .next y reinicia)
 npm run build    # Build para producción
 npm run start    # Ejecutar build en producción
 npm run lint     # Linting
@@ -244,7 +244,7 @@ src/
 │   │
 │   └── api/
 │       ├── auth/[...all]/route.ts          # 🔐 Better Auth endpoints
-│       └── seeder/route.ts                 # 🌱 Endpoint para inicializar BD
+│       └── seeders/route.ts                # 🌱 Endpoint para inicializar BD
 │
 ├── components/
 │   ├── auth/
@@ -280,7 +280,7 @@ src/
 ├── actions/auth/
 │   ├── index.ts                            # Exports
 │   ├── session-details.ts                  # ⚡ Server Action: obtener sesión actual
-│   └── seed-users.ts                       # ⚡ Server Action: inicializar BD
+│   └── seed-users.ts                       # Función: crear usuarios iniciales
 │
 ├── lib/
 │   ├── auth.ts                             # 🔑 Configuración Better Auth + Prisma
@@ -291,9 +291,6 @@ src/
 │
 ├── validations/auth/
 │   └── auth.ts                             # 📋 Esquemas Zod (Login, Register)
-│
-├── types/
-│   └── (generados por Prisma)
 │
 └── generated/prisma/                       # 🤖 Cliente Prisma generado
     ├── client.ts
@@ -309,7 +306,7 @@ prisma/
     └── 20250327004749_init/
         └── migration.sql
 
-.env.development.local                      # 🔐 Variables (no commitear)
+.env.local                                  # 🔐 Variables (no commitear)
 next.config.ts
 tsconfig.json
 package.json
@@ -366,17 +363,18 @@ const DEFAULT_PAGE_SIZE = 20
 ### **Server Actions vs Client Components**
 
 ```tsx
-// ✅ Server Actions (datos sensibles, sin "use server" necesario)
-export async function loginUser(data: TLoginData) {
-    // Valida, autentica, set cookie, retorna resultado
+// ✅ Server Actions (datos sensibles)
+"use server";
+export async function getSessionDetails() {
+    // Obtiene sesión desde servidor
     // El cliente NUNCA ve detalles sensibles
 }
 
 // ✅ Client Components (solo cuando es necesario)
-("use client");
+"use client";
 export function LoginForm() {
     // react-hook-form + zodResolver
-    // Llama a Server Action
+    // Llama a authClient directamente
     // Toast feedback
     // Router navigation
 }
@@ -400,7 +398,7 @@ El proyecto usa **layout groups** de Next.js para organizar rutas por contexto:
 (private)   → Rutas protegidas (requieren sesión)
 ```
 
-Cada grupo puede tener su propio `layout.tsx` y headers diferentes.
+Cada grupo tiene su propio `layout.tsx` y headers diferentes.
 
 ---
 
@@ -436,7 +434,7 @@ Cada grupo puede tener su propio `layout.tsx` y headers diferentes.
              ├─→ 5. Client recibe sesión
              │   - toast.success("¡Cuenta creada!")
              │
-             └─→ 6. router.push("/dashboard")
+             └─→ 6. router.push("/")
                    - Redirect automático
                    - Si error → toast.error()
 ```
@@ -468,8 +466,8 @@ Cada grupo puede tener su propio `layout.tsx` y headers diferentes.
          ├─→ 5. Client recibe sesión
          │   - toast.success("¡Bienvenido!")
          │
-         └─→ 6. router.push("/")
-               - Redirect al home
+         └─→ 6. router.push("/dashboard")
+               - Redirect al dashboard
 ```
 
 ### **3️⃣ Flujo de LOGOUT**
@@ -601,6 +599,33 @@ export default async function DashboardLayout({
 
 ---
 
+## 🌱 Inicializar Base de Datos
+
+El proyecto no incluye scripts npm para seed. Una vez el servidor esté corriendo, ejecuta en otra terminal:
+
+```bash
+curl -X POST http://localhost:3000/api/seeders
+```
+
+Esto llama al endpoint que crea los usuarios de prueba iniciales.
+
+### Credenciales de prueba
+
+| Rol   | Email           | Contraseña |
+| ----- | --------------- | ---------- |
+| Admin | admin@admin.com | 123456789  |
+| User  | user@user.com   | 123456789  |
+
+Para visualizar la base de datos directamente:
+
+```bash
+npx prisma studio
+```
+
+Abre Prisma Studio en `http://localhost:5555` para ver y editar datos.
+
+---
+
 ## 📊 Esquema de Base de Datos
 
 ```prisma
@@ -632,22 +657,21 @@ model Session {
 }
 
 model Account {
-  id              String      @id @default(cuid())
-  userId          String
-  type            String      // provider type (oauth, etc.)
-  provider        String      // oauth provider name
+  id                String      @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
   providerAccountId String
 
-  user            User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model Verification {
-  id              String      @id @default(cuid())
-  identifier      String      // email
-  value           String      // token
-  expiresAt       DateTime
-
-  createdAt       DateTime    @default(now())
+  id          String      @id @default(cuid())
+  identifier  String      // email
+  value       String      // token
+  expiresAt   DateTime
+  createdAt   DateTime    @default(now())
 }
 ```
 
@@ -673,11 +697,10 @@ if (isAdmin) {
 ### **Usar formularios protegidos**
 
 ```tsx
-// ✅ Client Component con react-hook-form
 "use client";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LoginSchema, type TLoginData } from "@/validations/auth";
+import { LoginSchema, type TLoginData } from "@/validations/auth/auth";
 import { authClient } from "@/lib/auth-client";
 
 export function LoginForm() {
@@ -686,12 +709,10 @@ export function LoginForm() {
     });
 
     const onSubmit = async (values: TLoginData) => {
-        try {
-            await authClient.signIn.email(values);
-            router.push("/dashboard");
-        } catch (error) {
-            toast.error("Error al iniciar sesión");
-        }
+        await authClient.signIn.email(values, {
+            onSuccess: () => router.push("/dashboard"),
+            onError: (ctx) => toast.error(ctx.error.message),
+        });
     };
 
     return <form onSubmit={form.handleSubmit(onSubmit)}>...</form>;
@@ -705,9 +726,7 @@ export function LoginForm() {
 export default async function AdminOnlyPage() {
     const { isAdmin } = await getSessionDetails();
 
-    if (!isAdmin) {
-        notFound(); // Muestra 404
-    }
+    if (!isAdmin) notFound();
 
     return <div>Panel Admin</div>;
 }
@@ -720,45 +739,38 @@ export default async function AdminOnlyPage() {
 Este proyecto es un **laboratorio educativo** ideal para entender:
 
 ✅ **Arquitectura de Next.js 16**
-
 - App Router y layout groups
 - Server Components vs Client Components
 - Server Actions para backend
 - API Routes vs Server Actions
 
 ✅ **Autenticación & Autorización**
-
 - Better Auth como alternativa moderna a NextAuth
 - Cookies seguras y manejo de sesiones
 - RBAC (autorización por roles)
 - Hash seguro con bcryptjs
 
 ✅ **Validación robusta**
-
 - Zod schemas tipados
 - Validación en cliente (react-hook-form)
 - Validación en servidor (Server Actions)
 - Validación en BD (constraints)
 
 ✅ **Patrones de desarrollo**
-
 - Naming conventions escalables
 - Estructura clara de carpetas
 - Separación de responsabilidades
 - Type safety en todo
 
 ✅ **Base de datos**
-
 - Prisma ORM y migrations
 - Relaciones y constraints
 - Adaptar providers (SQLite, PostgreSQL, etc.)
-- Seed scripts
 
 ✅ **UX/UI moderna**
-
 - Tailwind CSS v4
 - shadcn/ui components
-- Formatos dark mode
+- Dark mode
 - Animations CSS
 
 ---
