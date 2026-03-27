@@ -1,5 +1,7 @@
 import { generateTitle } from "@/lib/layout-metadata";
 import type { Metadata } from "next";
+import { getSessionDetails } from "@/actions/auth/session-details";
+import { redirect } from "next/navigation";
 
 export async function generateMetadata(): Promise<Metadata> {
     return {
@@ -8,14 +10,17 @@ export async function generateMetadata(): Promise<Metadata> {
     };
 }
 
-export default function RootLayout({
+export default async function AuthLayout({
     children,
 }: Readonly<{
     children: React.ReactNode;
 }>) {
+    const { isAuthenticated } = await getSessionDetails();
+    if (isAuthenticated) redirect("/");
     return (
         <div className="relative min-h-screen w-full bg-black flex items-center justify-center overflow-hidden">
             {/* Grid pattern background */}
+
             <div
                 className="absolute inset-0 opacity-[0.04]"
                 style={{

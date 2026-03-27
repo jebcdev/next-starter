@@ -1,16 +1,71 @@
 "use client";
 
 // components/auth/register-form.tsx
-import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Checkbox } from "@/components/ui/checkbox";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import {
+    type TRegisterData,
+    RegisterSchema,
+} from "@/validations/auth/auth";
+import { SingleFormError } from "@/components/ui";
 import Link from "next/link";
-
+import { authClient } from "@/lib/auth-client";
+import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 export function RegisterForm() {
-    const [showPassword, setShowPassword] = useState(false);
+    const router = useRouter();
+    const {
+        register,
+        handleSubmit,
+        formState: { errors, isSubmitting },
+        reset,
+    } = useForm<TRegisterData>({
+        resolver: zodResolver(RegisterSchema),
+        mode: "onBlur",
+    });
+
+    const onSubmit = async (data: TRegisterData) => {
+        const { error } = await authClient.signUp.email(
+            {
+                email: data.email,
+                password: data.password,
+                name: data.name,
+                callbackURL: "/dashboard",
+            },
+            {
+                onRequest: () => {
+                    toast.info("Creando tu cuenta...", {
+                        description: "Por favor espera un momento.",
+                        position: "top-left",
+                        duration: 1000,
+                    });
+                },
+                onSuccess: () => {
+                    toast.success("¡Cuenta creada exitosamente!", {
+                        description: "Serás redirigido al dashboard.",
+                        action: {
+                            label: "Entendido",
+                            onClick: () => toast.dismiss(),
+                        },
+                    });
+                    reset();
+                    router.push("/");
+                },
+                onError: (ctx) => {
+                    toast.error("Error al crear la cuenta", {
+                        description: "Intenta nuevamente con otro correo o revisa tu conexión.",
+                        action: {
+                            label: "Entendido",
+                            onClick: () => toast.dismiss(),
+                        },
+                    });
+                },
+            },
+        );
+    };
 
     return (
         <div className="w-full">
@@ -25,7 +80,10 @@ export function RegisterForm() {
 
                 <h1
                     className="text-3xl font-black text-white tracking-tight leading-none mb-2"
-                    style={{ fontFamily: "'DM Serif Display', Georgia, serif" }}
+                    style={{
+                        fontFamily:
+                            "'DM Serif Display', Georgia, serif",
+                    }}
                 >
                     Crear
                     <br />
@@ -37,24 +95,33 @@ export function RegisterForm() {
             </div>
 
             {/* Form */}
-            <div className="space-y-4">
+            <form
+                onSubmit={handleSubmit(onSubmit)}
+                className="space-y-4"
+            >
                 {/* Nombre completo */}
                 <div className="space-y-2">
                     <Label
-                        htmlFor="fullname"
+                        htmlFor="name"
                         className="text-xs font-mono text-zinc-400 uppercase tracking-widest"
                     >
                         Nombre completo
                     </Label>
                     <Input
-                        id="fullname"
+                        id="name"
                         type="text"
                         placeholder="Juan Pérez"
                         className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-600
                                    focus:border-emerald-500 focus:ring-0 focus-visible:ring-0
                                    focus-visible:ring-offset-0 focus-visible:border-emerald-500
                                    rounded-sm h-11 font-mono text-sm transition-colors"
+                        {...register("name")}
                     />
+                    {errors.name && (
+                        <SingleFormError
+                            message={errors.name.message}
+                        />
+                    )}
                 </div>
 
                 {/* Email */}
@@ -73,7 +140,13 @@ export function RegisterForm() {
                                    focus:border-emerald-500 focus:ring-0 focus-visible:ring-0
                                    focus-visible:ring-offset-0 focus-visible:border-emerald-500
                                    rounded-sm h-11 font-mono text-sm transition-colors"
+                        {...register("email")}
                     />
+                    {errors.email && (
+                        <SingleFormError
+                            message={errors.email.message}
+                        />
+                    )}
                 </div>
 
                 {/* Password */}
@@ -84,46 +157,62 @@ export function RegisterForm() {
                     >
                         Contraseña
                     </Label>
-                    <div className="relative">
-                        <Input
-                            id="password"
-                            type={showPassword ? "text" : "password"}
-                            placeholder="Mínimo 8 caracteres"
-                            className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-600
-                                       focus:border-emerald-500 focus:ring-0 focus-visible:ring-0
-                                       focus-visible:ring-offset-0 focus-visible:border-emerald-500
-                                       rounded-sm h-11 font-mono text-sm pr-10 transition-colors"
+                    <Input
+                        id="password"
+                        type="password"
+                        placeholder="Mínimo 8 caracteres"
+                        className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-600
+                                   focus:border-emerald-500 focus:ring-0 focus-visible:ring-0
+                                   focus-visible:ring-offset-0 focus-visible:border-emerald-500
+                                   rounded-sm h-11 font-mono text-sm transition-colors"
+                        {...register("password")}
+                    />
+                    {errors.password && (
+                        <SingleFormError
+                            message={errors.password.message}
                         />
-                        <button
-                            type="button"
-                            onClick={() => setShowPassword(!showPassword)}
-                            className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-600 hover:text-zinc-300 transition-colors"
-                        >
-                            {showPassword ? (
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                                        d="M3.98 8.223A10.477 10.477 0 001.934 12C3.226 16.338 7.244 19.5 12 19.5c.993 0 1.953-.138 2.863-.395M6.228 6.228A10.45 10.45 0 0112 4.5c4.756 0 8.773 3.162 10.065 7.498a10.523 10.523 0 01-4.293 5.774M6.228 6.228L3 3m3.228 3.228l3.65 3.65m7.894 7.894L21 21m-3.228-3.228l-3.65-3.65m0 0a3 3 0 10-4.243-4.243m4.242 4.242L9.88 9.88" />
-                                </svg>
-                            ) : (
-                                <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                                        d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.638 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.638 0-8.573-3.007-9.963-7.178z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5}
-                                        d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                            )}
-                        </button>
-                    </div>
+                    )}
+                </div>
+
+                {/* Confirm Password */}
+                <div className="space-y-2">
+                    <Label
+                        htmlFor="passwordConfirmation"
+                        className="text-xs font-mono text-zinc-400 uppercase tracking-widest"
+                    >
+                        Confirmar contraseña
+                    </Label>
+                    <Input
+                        id="passwordConfirmation"
+                        type="password"
+                        placeholder="Repite tu contraseña"
+                        className="bg-zinc-900 border-zinc-800 text-zinc-100 placeholder:text-zinc-600
+                                   focus:border-emerald-500 focus:ring-0 focus-visible:ring-0
+                                   focus-visible:ring-offset-0 focus-visible:border-emerald-500
+                                   rounded-sm h-11 font-mono text-sm transition-colors"
+                        {...register("passwordConfirmation")}
+                    />
+                    {errors.passwordConfirmation && (
+                        <SingleFormError
+                            message={
+                                errors.passwordConfirmation.message
+                            }
+                        />
+                    )}
                 </div>
 
                 {/* Submit */}
                 <Button
-                    type="button"
+                    type="submit"
+                    disabled={isSubmitting}
                     className="w-full h-11 bg-emerald-500 hover:bg-emerald-400 text-black font-bold
                                font-mono text-sm tracking-widest uppercase rounded-sm transition-all
-                               hover:shadow-[0_0_20px_rgba(52,211,153,0.3)] active:scale-[0.99]"
+                               hover:shadow-[0_0_20px_rgba(52,211,153,0.3)] active:scale-[0.99]
+                               disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    Registrarse →
+                    {isSubmitting
+                        ? "Registrando..."
+                        : "Registrarse →"}
                 </Button>
 
                 {/* Divider */}
@@ -150,7 +239,7 @@ export function RegisterForm() {
                         Iniciar sesión
                     </Button>
                 </Link>
-            </div>
+            </form>
         </div>
     );
 }
