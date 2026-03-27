@@ -1,17 +1,7 @@
-npm i dotenv
+Un sistema de autenticación y autorización construido con Next.js como proyecto educativo de referencia. Su propósito es demostrar cómo implementar desde cero una arquitectura limpia y segura donde no todos los usuarios tienen acceso a todo — existen rutas públicas que cualquiera puede visitar, rutas privadas que requieren sesión activa, y rutas restringidas que además exigen un rol específico dentro del sistema.
 
-npx shadcn@latest init --preset b5w6aQG4R
+El proyecto cubre el flujo completo de identidad en una aplicación web moderna: registro de usuarios, inicio de sesión, persistencia de sesión mediante cookies seguras y redirección automática según el estado y los permisos de cada usuario. Todo esto sin depender de abstracciones que oculten lo que realmente ocurre por debajo.
 
-npx shadcn@latest add button input label card select checkbox textarea sonner badge dialog
+El sistema maneja dos roles — administrador y usuario regular. Dependiendo del rol asignado, el sistema presenta una experiencia distinta: el administrador accede a áreas de gestión mientras que el usuario común tiene acceso a su perfil y las secciones públicas. Esta diferenciación no es cosmética sino estructural, aplicada desde el servidor antes de que cualquier página llegue al navegador.
 
-npm install react-hook-form @hookform/resolvers zod clsx
-
-npm install prisma @types/node @types/better-sqlite3 -D
-
-npx prisma init --datasource-provider sqlite
-
-npx prisma generate
-
-npm install @prisma/client @prisma/adapter-better-sqlite3 dotenv
-
-npm install better-auth
+El enfoque educativo es explícito: el código está pensado para ser leído, entendido y modificado. No es una plantilla lista para producción, sino una referencia de cómo organizar la lógica de autenticación, la protección de rutas, el manejo de sesión y la separación de responsabilidades en un proyecto Next.js real. Cada decisión de arquitectura tiene una razón detrás que se puede rastrear y aprender.

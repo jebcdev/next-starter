@@ -4,11 +4,14 @@ import {
     generateDescription,
     generateTitle,
 } from "@/lib/layout-metadata";
-import { Merriweather, JetBrains_Mono, Geist_Mono } from "next/font/google";
+import { Merriweather, Geist_Mono } from "next/font/google";
 import { cn } from "@/lib/utils";
 import { Toaster } from "sonner";
 
-const geistMono = Geist_Mono({subsets:['latin'],variable:'--font-mono'});
+const geistMono = Geist_Mono({
+    subsets: ["latin"],
+    variable: "--font-mono",
+});
 
 const merriweather = Merriweather({
     subsets: ["latin"],
@@ -16,8 +19,10 @@ const merriweather = Merriweather({
 });
 
 export const metadata: Metadata = {
-    title: generateTitle(""),
-    description: generateDescription(""),
+    title: generateTitle("Sistema de Autenticación"),
+    description: generateDescription(
+        "Proyecto educativo de autenticación y autorización con Next.js",
+    ),
 };
 
 export default function RootLayout({

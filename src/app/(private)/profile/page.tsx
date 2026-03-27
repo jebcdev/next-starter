@@ -1,11 +1,16 @@
-import { generateTitle } from "@/lib/layout-metadata";
+import {
+    generateTitle,
+    generateDescription,
+} from "@/lib/layout-metadata";
 import type { Metadata } from "next";
 import { getSessionDetails } from "@/actions/auth/session-details";
 import { UserProfile } from "@/components/profile/UserProfile";
 export async function generateMetadata(): Promise<Metadata> {
     return {
-        title: generateTitle("Perfil"),
-        description: " Página de perfil del usuario",
+        title: generateTitle("Mi Perfil"),
+        description: generateDescription(
+            "Visualiza y administra tu perfil de usuario",
+        ),
     };
 }
 
@@ -14,8 +19,6 @@ export default async function ProfilePage() {
     return (
         <>
             <main>
-                <h1>Perfil</h1>
-                <p>Bienvenido a tu página de perfil.</p>
                 <UserProfile user={currentUser!} />
             </main>
         </>
