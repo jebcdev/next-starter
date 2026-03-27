@@ -18,6 +18,16 @@ export const auth = betterAuth({
         requireEmailVerification: false, // Set to true if you want to require email verification
         autoSignIn: true, // Automatically sign in the user after registration
     },
+    user: {
+        additionalFields: {
+            role: {
+                type: "string",
+                required: false,
+                defaultValue: "USER",
+                input: true, // ← el usuario no lo puede mandar desde el cliente
+            },
+        },
+    },
 
     plugins: [nextCookies()],
 });
